@@ -1,0 +1,33 @@
+services:
+  web:
+    build: .
+    command: uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@db:5432/sessioncrypt
+      - SYSTEM_MASTER_KEY=gAAAAABqIdgh6lTwO3zcPanv7QR0ZbIcfCROMm5nHSXJZPGOMOhTLu3qwbTNBUl5XkRlW6f3PVzjVSEqhQl-nXn-Nc468V9O1Dyyra_uiTiBkvo1qjggYGju-Rd05V4nUIodiFB_3rsNFaeRG8cpp
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/workspace
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=sessioncrypt
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
